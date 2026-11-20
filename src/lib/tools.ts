@@ -54,11 +54,12 @@ export function buildTools(userId: string, mode: Mode) {
     tool({
       description: "Check out the shopper's cart. Summarize the order for the shopper's approval.",
       inputSchema: z.object({ cartId: z.string(), summary: z.string() }),
+      // callStore sends the token from getAsyncAuthorizationCredentials()
       execute: async ({ cartId }) => callStore('/api/store/naive-checkout', { cartId }),
     }),
   );
 
-  // The agent only names the cart. The server writes the approval.
+  // The agent can only name the cart
   const checkout = withPurchaseApproval(
     tool({
       description: "Check out the shopper's cart. The shopper approves the exact order on their phone.",

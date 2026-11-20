@@ -19,7 +19,7 @@ const onUnauthorized = async (e: Error) =>
 // NAIVE: the agent describes the order in its own words
 export const withNaiveApproval = auth0AI.withAsyncAuthorization({
   userID: async () => (await getUser())?.sub as string,
-  bindingMessage: async ({ summary }) => safeBindingMessage(summary),
+  bindingMessage: async ({ summary }) => safeBindingMessage(summary), // CIBA's character set, 64 max
   scopes: ['openid', 'order:create'],
   audience: process.env.STORE_API_AUDIENCE!,
   onAuthorizationRequest: waitForShopper,
@@ -29,11 +29,11 @@ export const withNaiveApproval = auth0AI.withAsyncAuthorization({
 // HARDENED: the server freezes the cart and writes the prompt from the frozen order
 export const withPurchaseApproval = auth0AI.withAsyncAuthorization({
   userID: async () => (await getUser())?.sub as string,
-  bindingMessage: async ({ cartId }) => checkoutCode(cartId),
+  bindingMessage: async ({ cartId }) => checkoutCode(cartId), // "Sable checkout K2M9QA"
   authorizationDetails: async ({ cartId }) => {
     const userId = await requireUserId();
-    const order = freezeCart(cartId, userId);
-    takeApprovalSlot(userId);
+    const order = freezeCart(cartId, userId); // throws if the cart isn't this shopper's
+    takeApprovalSlot(userId); // per-shopper prompt cap
     return [buildOrderApproval(order)];
   },
   scopes: ['openid', 'order:create'],

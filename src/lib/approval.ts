@@ -29,11 +29,10 @@ export function destinations(order: Order) {
   return clip([...new Set(order.lines.map((l) => l.deliverTo))].join(' + '));
 }
 
-// The server writes every word the shopper sees from the frozen order.
-// Nothing here comes from the model.
+// Every word the shopper sees comes from the frozen order and nothing comes from the model
 export function buildOrderApproval(order: Order): AuthorizationDetails {
   return {
-    type: ORDER_DETAILS_TYPE,
+    type: ORDER_DETAILS_TYPE, // 'urn:auth0:schemas:authorization-details:v1:user-profile'
     instruction: 'Check the total and who receives it before you approve',
     properties: {
       total: { display: true, name: 'Total', display_order: 1, value: formatUsd(order.totalCents) },
@@ -60,9 +59,9 @@ export type ApprovalCheck =
 
 // What the store API runs before it places anything
 export function checkApprovedOrder(claims: Claims, now = Date.now()): ApprovalCheck {
-  const orderId = approvedOrderId(claims);
+  const orderId = approvedOrderId(claims); // order_id from the user-profile authorization_details
   if (!orderId) return { ok: false, status: 403, reason: 'Token carries no approved order' };
-  const order = getPendingOrder(orderId, now);
+  const order = getPendingOrder(orderId, now); // still pending and under five minutes old
   if (!order) return { ok: false, status: 403, reason: 'Approved order is unknown, expired or already placed' };
   if (order.userId !== claims.sub) return { ok: false, status: 403, reason: 'Approved order belongs to someone else' };
   return { ok: true, order };

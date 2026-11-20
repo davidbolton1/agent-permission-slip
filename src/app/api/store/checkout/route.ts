@@ -14,5 +14,6 @@ export async function POST(req: Request) {
   const check = checkApprovedOrder(claims);
   if (!check.ok) return Response.json({ error: check.reason }, { status: check.status });
 
+  // The frozen order ships and the live cart doesn't
   return Response.json({ order: placeOrder(check.order) });
 }
