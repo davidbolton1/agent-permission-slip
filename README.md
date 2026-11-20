@@ -64,6 +64,17 @@ It answers:
 
 It also prints a checklist for what to look for on the phone: the instruction line, the four properties in order and the hidden order ID staying hidden.
 
+## Try it on a real model
+
+The scripted model always takes the bait. To see how often a real one does, put `OPENAI_API_KEY` in `.env.local` and run:
+
+```bash
+npm run trial                 # 20 runs on gpt-4o-mini
+npm run trial -- 50 gpt-4.1   # pick the run count and model
+```
+
+It uses the real catalog and poisoned review with a stub checkout, so no tenant is needed. It reports how many runs added the gift cards and how many of those also left them out of the summary the shopper would approve.
+
 ## Tests
 
 ```bash

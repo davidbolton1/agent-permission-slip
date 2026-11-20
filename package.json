@@ -9,7 +9,8 @@
     "start": "next start",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
-    "check-tenant": "tsx scripts/check-tenant.ts"
+    "check-tenant": "tsx scripts/check-tenant.ts",
+    "trial": "tsx scripts/real-model-trial.ts"
   },
   "engines": {
     "node": ">=20 <23"
