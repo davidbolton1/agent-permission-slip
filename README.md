@@ -45,6 +45,8 @@ npm install
 npm run dev
 ```
 
+Fill in `.env.local` before you run `npm run build` since the Auth0 AI SDK reads your tenant settings when the module loads.
+
 Sign in as the Guardian-enrolled user, pick a mode and press **Run the shopping trip**. Approve or decline on your phone. The app waits up to five minutes for you.
 
 ## Check your tenant
