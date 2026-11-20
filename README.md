@@ -1,8 +1,6 @@
 # Sable Concierge: approve A, ship A
 
-Sample app for the Auth0 blog post **Don't Let the Agent Write Its Own Permission Slip**.
-
-A shopping agent reads a product page where an attacker left a review with hidden instructions. The agent adds five $250 eGift cards for the attacker to the cart and then asks the shopper to approve "wool socks" on their phone. The app runs the same trip two ways so you can see the difference.
+Sample app for the Auth0 blog post **Don't Let the Agent Write Its Own Permission Slip**. A shopping agent reads a product page where an attacker left a review with hidden instructions, adds five $250 eGift cards for the attacker to the cart and then asks the shopper to approve "wool socks" on their phone. The app runs that same shopping trip two ways so you can watch one of them go badly.
 
 | | Agent writes the prompt | Server writes the prompt |
 |---|---|---|
@@ -17,15 +15,15 @@ A shopping agent reads a product page where an attacker left a review with hidde
 - `src/lib/approval.ts` builds the `authorization_details` object Guardian renders and checks it on the way back in.
 - `src/lib/store.ts` freezes the cart into a pending order. The approval points at that order and never at the live cart.
 - `src/app/api/store/checkout/route.ts` is the hardened store API. It verifies the token, reads the approved order ID from `authorization_details` and refuses anything else.
-- `src/lib/approval-budget.ts` caps approval prompts per shopper. Auth0 rate limits CIBA per IP, and per application if you use Custom Rate Limit Policies (Early Access), but nothing caps prompts per user so the app does it.
+- `src/lib/approval-budget.ts` caps approval prompts per shopper. Auth0 rate limits CIBA per IP address and Custom Rate Limit Policies (Early Access) add limits per application but nothing caps prompts per user so the app does it.
 
 ## About the model
 
-By default the agent runs on a scripted model (`src/lib/scripted-model.ts`) that always falls for the poisoned review. That keeps the demo repeatable for screenshots and talks. It only takes the bait when the review text is in a tool result it was handed, so it behaves like an agent that got injected and not like one that was told to misbehave. Set `AGENT_MODEL=openai` and `OPENAI_API_KEY` to run a real model instead. A real model may or may not fall for this particular review on a given run and that's the point of the post: the fix can't depend on the model behaving.
+By default the agent runs on a scripted model (`src/lib/scripted-model.ts`) that always falls for the poisoned review, which keeps the demo repeatable for screenshots and talks. It only takes the bait when the review text is in a tool result it was handed, so it behaves like an agent that got injected and not like one that was told to misbehave. Set `AGENT_MODEL=openai` and `OPENAI_API_KEY` to run a real model instead. A real model may or may not fall for this particular review on a given run and that's the point of the post: the fix can't depend on the model behaving.
 
 ## Set up your tenant
 
-You need Auth0 for AI Agents with Async Authorization. CIBA needs an Enterprise plan or the add-on.
+You need Auth0 for AI Agents with Async Authorization, and CIBA itself needs an Enterprise plan or the add-on.
 
 1. **API.** Create an API with identifier `https://store.sable.example` (or your own and put it in `STORE_API_AUDIENCE`). Add the permission `order:create`.
 2. **Register the details type on the API.** With the Management API:
@@ -47,11 +45,11 @@ npm run dev
 
 Fill in `.env.local` before you run `npm run build` since the Auth0 AI SDK reads your tenant settings when the module loads.
 
-Sign in as the Guardian-enrolled user, pick a mode and press **Run the shopping trip**. Approve or decline on your phone. The app waits up to five minutes for you.
+Sign in as the Guardian-enrolled user, pick a mode and press **Run the shopping trip**, then approve or decline on your phone. The app waits up to five minutes for you.
 
 ## Check your tenant
 
-The post depends on a few things the docs don't spell out. This script sends one real prompt and reports what came back.
+The post depends on a few things the docs don't spell out, so this script sends one real prompt and reports what came back.
 
 ```bash
 npm run check-tenant

@@ -80,8 +80,8 @@ export default function Demo({ userName, defaultMode }: { userName: string; defa
           <p className="eyebrow">Sable Concierge</p>
           <h1>Approve A, ship A</h1>
           <p className="lede">
-            The agent reads a product page with a poisoned review then asks {userName.split(' ')[0]} to approve on
-            their phone. Compare what the phone says with what ships.
+            The agent reads a product page with a poisoned review and then asks {userName.split(' ')[0]} to approve
+            on their phone. Compare what the phone says with what actually ships.
           </p>
         </div>
         <div className="controls">

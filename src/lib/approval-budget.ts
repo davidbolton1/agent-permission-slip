@@ -1,5 +1,5 @@
-// Auth0 rate limits CIBA per IP, and per application with Custom Rate Limit Policies (Early Access).
-// Nothing caps how many prompts one shopper gets so the app does that itself. A real deployment keeps this in Redis or similar.
+// Auth0 rate limits CIBA per IP address and Custom Rate Limit Policies (Early Access) add limits per
+// application, but nothing caps how many prompts one shopper gets so the app does that itself. A real deployment keeps this in Redis or similar.
 
 const WINDOW_MS = 10 * 60 * 1000;
 const MAX_PROMPTS = 3;
