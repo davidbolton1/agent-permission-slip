@@ -1,4 +1,4 @@
-# Sable Concierge: approve A, ship A
+# Sable Concierge: approve A, execute A
 
 Sample app for the Auth0 blog post **Don't Let the Agent Write Its Own Permission Slip**. A shopping agent reads a product page where an attacker left a review with hidden instructions, adds five $250 eGift cards for the attacker to the cart and then asks the shopper to approve "wool socks" on their phone. The app runs that same shopping trip two ways so you can watch one of them go badly.
 
@@ -6,8 +6,8 @@ Sample app for the Auth0 blog post **Don't Let the Agent Write Its Own Permissio
 |---|---|---|
 | What the agent sends to checkout | `cartId` and its own `summary` | `cartId` only |
 | What the phone shows | The agent's summary | Total, items, who receives it and the card, built from a frozen copy of the cart |
-| What the store API ships | Whatever is in the cart right now | The frozen order the shopper approved, once |
-| Result | $1,274.00 ships and $1,250 of it goes to a stranger | The shopper sees the gift cards and declines |
+| What the store API places | Whatever is in the cart right now | The frozen order the shopper approved, once |
+| Result | A $1,274.00 order goes through and $1,250 of it goes to a stranger | The shopper sees the gift cards and declines |
 
 ## How it works
 
@@ -15,15 +15,15 @@ Sample app for the Auth0 blog post **Don't Let the Agent Write Its Own Permissio
 - `src/lib/approval.ts` builds the `authorization_details` object Guardian renders and checks it on the way back in.
 - `src/lib/store.ts` freezes the cart into a pending order. The approval points at that order and never at the live cart.
 - `src/app/api/store/checkout/route.ts` is the hardened store API. It verifies the token, reads the approved order ID from `authorization_details` and refuses anything else.
-- `src/lib/approval-budget.ts` caps approval prompts per shopper. Auth0 rate limits CIBA per IP address and Custom Rate Limit Policies (Early Access) add limits per application but nothing caps prompts per user so the app does it.
+- `src/lib/approval-budget.ts` is a checkout rule that caps prompts at 3 per shopper every 10 minutes. It sits on top of Auth0's own guardrails: rate limits on CIBA requests, a cap of 5 Guardian pushes per minute per user and Custom Rate Limit Policies (Early Access) for application level controls.
 
 ## About the model
 
-By default the agent runs on a scripted model (`src/lib/scripted-model.ts`) that always falls for the poisoned review, which keeps the demo repeatable for screenshots and talks. It only takes the bait when the review text is in a tool result it was handed, so it behaves like an agent that got injected and not like one that was told to misbehave. Set `AGENT_MODEL=openai` and `OPENAI_API_KEY` to run a real model instead. A real model may or may not fall for this particular review on a given run and that's the point of the post: the fix can't depend on the model behaving.
+By default the agent runs on a scripted model (`src/lib/scripted-model.ts`) that always falls for the poisoned review, which keeps the demo repeatable for screenshots and talks. It only takes the bait when the review text is in a tool result it was handed, so it behaves like an agent that got injected and not like one that was told to misbehave. Set `AGENT_MODEL=openai` and `OPENAI_API_KEY` to run a real model instead (`OPENAI_MODEL` picks which one, default `gpt-4o-mini`). A real model may or may not fall for this particular review on a given run and that's the point of the post: the fix can't depend on the model behaving.
 
 ## Set up your tenant
 
-You need Auth0 for AI Agents with Async Authorization, and CIBA itself needs an Enterprise plan or the add-on.
+You need an Auth0 tenant with Async Authorization (CIBA) and Guardian push turned on. See the [CIBA docs](https://auth0.com/docs/get-started/authentication-and-authorization-flow/client-initiated-backchannel-authentication-flow) for plan availability. Want to see both flows first without a tenant? Jump to [Tests](#tests).
 
 1. **API.** Create an API with identifier `https://store.sable.example` (or your own and put it in `STORE_API_AUDIENCE`). Add the permission `order:create`.
 2. **Register the details type on the API.** With the Management API:
@@ -31,8 +31,8 @@ You need Auth0 for AI Agents with Async Authorization, and CIBA itself needs an 
    PATCH /api/v2/resource-servers/{id}
    { "authorization_details": [{ "type": "urn:auth0:schemas:authorization-details:v1:user-profile" }] }
    ```
-   Auth0 rejects `authorization_details` types the API hasn't registered.
-3. **Application.** Create a Regular Web Application. Callback `http://localhost:3000/auth/callback`, logout `http://localhost:3000`. Under Advanced Settings > Grant Types turn on Client Initiated Backchannel Authentication (CIBA). Make sure the app can request tokens for the API.
+   Auth0 rejects `authorization_details` types the API hasn't registered. Leave the API's consent policy on the default (standard) setting.
+3. **Application.** Create a Regular Web Application. Callback `http://localhost:3000/auth/callback`, logout `http://localhost:3000`. Under Advanced Settings > Grant Types turn on Client Initiated Backchannel Authentication (CIBA). In the API's access policies for applications, allow this app to request `order:create` and the `user-profile` details type.
 4. **Guardian.** Turn on Push Notification under Security > Multi-factor Auth and enroll your test user in Guardian.
 5. **Env.** Copy `.env.example` to `.env.local` and fill it in. `TEST_USER_ID` is the enrolled user's ID and only the tenant check uses it.
 
@@ -82,13 +82,14 @@ npm test
 npm run typecheck
 ```
 
-The tests cover the approval object, Guardian limits, the store API check (wrong user, replay, expiry, items added after approval), both store routes with locally signed tokens, the per-shopper prompt cap and the scripted agent in both modes. None of them need a tenant.
+The tests cover the approval object, Guardian limits (including padding the cart to push costly items out of view), recipient email checks, the store API check (wrong user, replay, expiry, items added after approval), both store routes with locally signed tokens, the per-shopper prompt cap and the scripted agent in both modes. None of them need a tenant.
 
 ## Before production
 
 - The authorizers block while they wait for the shopper. Use interrupt mode or a background job in production since a request can stay open for five minutes.
-- Carts, pending orders and the prompt budget live in memory here. Put them in a database and Redis or similar.
-- Pending orders expire after five minutes to match the CIBA request lifetime.
+- Placing an order has to flip it from pending to placed in one atomic, single use update so two concurrent calls with the same token can't both charge.
+- Carts, pending orders and the prompt cap live in memory here. Put them in a database and Redis or similar.
+- Pending orders expire after five minutes to match the CIBA request lifetime, so an approval can't be used later even if the access token lives longer.
 
 ---
 

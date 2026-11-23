@@ -64,3 +64,14 @@ h2 { margin: 0 0 12px; font-size: 18px; font-weight: 800; }
 .order .verdict { margin: 10px 0 0; font-weight: 800; color: var(--bad); }
 footer { margin-top: 32px; padding-top: 16px; border-top: 1px solid var(--line); color: var(--muted); font-size: 14px; }
 footer a { color: var(--brand); font-weight: 600; }
+.run-row { display: flex; gap: 8px; }
+.run-row .run { flex: 1; }
+.reset { padding: 12px 16px; border-radius: 10px; border: 1px solid var(--line); background: var(--card); color: var(--ink); font: inherit; font-weight: 600; cursor: pointer; }
+.reset:disabled { opacity: 0.5; cursor: wait; }
+.steps li.injected code { background: #fff4d6; border-left: 4px solid #b45309; }
+.badge-injected { margin-left: 8px; padding: 1px 8px; border-radius: 999px; background: #b45309; color: #fff; font-size: 11px; letter-spacing: 0.02em; text-transform: none; }
+.tap-pill { display: inline-block; margin: 14px 0 0; padding: 4px 10px; border-radius: 999px; font-size: 13px; font-weight: 700; }
+.tap-pill.waiting { background: #eef0f4; color: var(--muted); }
+.tap-pill.approved { background: var(--good-bg); color: var(--good); }
+.tap-pill.denied { background: var(--bad-bg); color: var(--bad); }
+.order .calm { margin-top: 10px; font-weight: 600; color: var(--good); }

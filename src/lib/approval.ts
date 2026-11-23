@@ -1,5 +1,5 @@
 import type { AuthorizationDetails } from '@auth0/ai';
-import { formatUsd, getPendingOrder, shortRef, type Order } from './store';
+import { formatUsd, getPendingOrder, SAVED_ADDRESS, shortRef, type Order } from './store';
 
 // The one authorization_details type Guardian push knows how to render
 export const ORDER_DETAILS_TYPE = 'urn:auth0:schemas:authorization-details:v1:user-profile';
@@ -18,15 +18,20 @@ export function safeBindingMessage(text: string) {
   return cleaned.slice(0, 64).trim() || 'Approve Sable order';
 }
 
-// Shown in the chat and on the phone so the shopper can match the two
-export const checkoutCode = (cartId: string) => `Sable checkout ${shortRef(cartId)}`;
+// Shown in the demo's agent panel and on the phone so the shopper can match the two
+export const checkoutCode = (cartId: string) => safeBindingMessage(`Sable checkout ${shortRef(cartId)}`);
 
+// Most expensive lines first so the limit can't hide the costly ones
 export function itemSummary(order: Order) {
-  return clip(order.lines.map((l) => `${l.qty} x ${l.name}`).join(', '));
+  const ranked = [...order.lines].sort((a, b) => b.qty * b.unitCents - a.qty * a.unitCents);
+  return clip(ranked.map((l) => `${l.qty} x ${l.name}`).join(', '));
 }
 
+// Outside recipients first since they're the ones the shopper needs to see
 export function destinations(order: Order) {
-  return clip([...new Set(order.lines.map((l) => l.deliverTo))].join(' + '));
+  const unique = [...new Set(order.lines.map((l) => l.deliverTo))];
+  unique.sort((a, b) => Number(a === SAVED_ADDRESS) - Number(b === SAVED_ADDRESS));
+  return clip(unique.join(' + '));
 }
 
 // Every word the shopper sees comes from the frozen order and nothing comes from the model

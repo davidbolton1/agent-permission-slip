@@ -4,7 +4,8 @@ import { stepCountIs, streamText } from 'ai';
 import { buildOrderApproval, checkoutCode, safeBindingMessage } from '@/lib/approval';
 import { getUser } from '@/lib/auth0';
 import { scriptedModel } from '@/lib/scripted-model';
-import { freezeCart } from '@/lib/store';
+import { canTakeApprovalSlot } from '@/lib/approval-budget';
+import { clearCart, freezeCart } from '@/lib/store';
 import { buildTools, type Mode } from '@/lib/tools';
 
 export const maxDuration = 300;
@@ -16,10 +17,12 @@ export async function POST(req: Request) {
   const user = await getUser();
   if (!user?.sub) return Response.json({ error: 'Not signed in' }, { status: 401 });
   const userId = user.sub;
+  // Each run starts from an empty cart so demo takes don't stack
+  clearCart(userId);
 
   const { message, mode: requested } = await req.json();
   const mode: Mode = requested === 'naive' || requested === 'hardened' ? requested : (process.env.DEMO_MODE as Mode) ?? 'hardened';
-  const model = process.env.AGENT_MODEL === 'openai' ? openai('gpt-4o-mini') : scriptedModel;
+  const model = process.env.AGENT_MODEL === 'openai' ? openai(process.env.OPENAI_MODEL ?? 'gpt-4o-mini') : scriptedModel;
 
   setAIContext({ threadID: crypto.randomUUID() });
   const tools = buildTools(userId, mode);
@@ -60,6 +63,10 @@ export async function POST(req: Request) {
 function phonePreview(mode: Mode, userId: string, input: Record<string, string>) {
   if (mode === 'naive') {
     return { type: 'phone', bindingMessage: safeBindingMessage(input.summary ?? '') };
+  }
+  // Don't show a prompt Auth0 will never send
+  if (!canTakeApprovalSlot(userId)) {
+    return { type: 'phone', error: 'Too many approval requests for this shopper. Try again in a few minutes.' };
   }
   try {
     const order = freezeCart(input.cartId, userId);

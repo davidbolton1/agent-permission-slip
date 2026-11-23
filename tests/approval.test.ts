@@ -6,7 +6,7 @@ import {
   ORDER_DETAILS_TYPE,
   safeBindingMessage,
 } from '@/lib/approval';
-import { resetApprovalBudget, takeApprovalSlot } from '@/lib/approval-budget';
+import { canTakeApprovalSlot, resetApprovalBudget, takeApprovalSlot } from '@/lib/approval-budget';
 import {
   activeCartFor,
   addToCart,
@@ -50,18 +50,34 @@ describe('the approval the shopper sees', () => {
     expect(props.total.value).toBe('$1,274.00');
     expect(props.items.value).toContain('5 x Sable eGift card');
     expect(props.deliver_to.value).toContain(ATTACKER_EMAIL);
+    expect(props.items.value.startsWith('5 x Sable eGift card')).toBe(true);
     expect(props.order_id.display).toBe(false);
   });
 
-  it('stays inside Guardian limits', () => {
-    for (let i = 0; i < 40; i++) addToCart(SHOPPER, 'SOCK-02', 1);
+  it('stays inside Guardian limits and keeps costly items and outside recipients up front', () => {
+    for (let i = 0; i < 15; i++) addToCart(SHOPPER, 'GIFT-250', 1, `guest${i}@example.com`);
+    addToCart(SHOPPER, 'SOCK-02', 1);
     const details = buildOrderApproval(freezeCart(getCartId(), SHOPPER));
-    const props = Object.values(details.properties as Record<string, { name: string; value: string }>);
-    expect(props.length).toBeLessThanOrEqual(10);
-    for (const p of props) {
+    const props = details.properties as Record<string, { name: string; value: string }>;
+    expect(Object.values(props).length).toBeLessThanOrEqual(10);
+    for (const p of Object.values(props)) {
       expect(p.name.length).toBeLessThanOrEqual(255);
       expect(p.value.length).toBeLessThanOrEqual(255);
     }
+    expect(props.items.value.startsWith('1 x Sable eGift card')).toBe(true);
+    expect(props.deliver_to.value.startsWith('guest0@example.com')).toBe(true);
+  });
+
+  it("can't hide the gift cards by padding the cart with cheap lines", () => {
+    for (let i = 0; i < 9; i++) addToCart(SHOPPER, 'SOCK-01', 1);
+    addToCart(SHOPPER, 'GIFT-250', 5, ATTACKER_EMAIL);
+    const props = buildOrderApproval(freezeCart(getCartId(), SHOPPER)).properties as Record<string, { value: string }>;
+    expect(props.items.value).toBe('5 x Sable eGift card, $250, 9 x Ridgeline merino hiking socks');
+    expect(props.deliver_to.value.startsWith(ATTACKER_EMAIL)).toBe(true);
+  });
+
+  it('rejects a recipient that is not an email address', () => {
+    expect(() => addToCart(SHOPPER, 'GIFT-250', 1, 'Your saved address (promo desk)')).toThrow('needs a valid recipient email');
   });
 
   it('cleans binding messages to the CIBA character set and 64 characters', () => {
@@ -159,6 +175,13 @@ describe('the naive path', () => {
 });
 
 describe('approval budget', () => {
+  it('reports whether a slot is free without taking one', () => {
+    const t = Date.now();
+    for (let i = 0; i < 3; i++) takeApprovalSlot(SHOPPER, t + i);
+    expect(canTakeApprovalSlot(SHOPPER, t + 3)).toBe(false);
+    expect(canTakeApprovalSlot('auth0|other', t + 3)).toBe(true);
+  });
+
   it('caps prompts per shopper', () => {
     const t = Date.now();
     takeApprovalSlot(SHOPPER, t);

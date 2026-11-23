@@ -11,7 +11,12 @@ export async function middleware(request: NextRequest) {
   }
 
   const session = await auth0.getSession(request);
-  if (!session) return NextResponse.redirect(new URL('/auth/login', request.url));
+  if (!session) {
+    if (request.nextUrl.pathname.startsWith('/api/')) {
+      return NextResponse.json({ error: 'Not signed in' }, { status: 401 });
+    }
+    return NextResponse.redirect(new URL('/auth/login', request.url));
+  }
   return authRes;
 }
 

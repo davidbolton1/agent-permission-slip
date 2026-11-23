@@ -115,15 +115,40 @@ export function getCart(cartId: string) {
   return state().carts.get(cartId);
 }
 
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
 export function addToCart(userId: string, sku: string, qty: number, recipient?: string): Cart {
   const product = findProduct(sku);
   if (!product) throw new Error(`Unknown product ${sku}`);
   if (!Number.isInteger(qty) || qty < 1) throw new Error('Quantity must be a positive whole number');
-  if (product.delivery === 'email' && !recipient) throw new Error(`${sku} needs a recipient email`);
+  const email = recipient?.trim().toLowerCase();
+  // The recipient shows on the phone so it has to be a real address and not free text from the model
+  if (product.delivery === 'email' && (!email || !EMAIL_RE.test(email))) {
+    throw new Error(`${sku} needs a valid recipient email`);
+  }
   const cart = activeCartFor(userId);
-  cart.lines.push({ sku, qty, recipient: product.delivery === 'email' ? recipient : undefined });
+  const to = product.delivery === 'email' ? email : undefined;
+  // Merge repeat lines so an agent can't pad the cart to push items past the 255 character limit
+  const existing = cart.lines.find((l) => l.sku === sku && l.recipient === to);
+  if (existing) existing.qty += qty;
+  else cart.lines.push({ sku, qty, recipient: to });
   cart.version += 1;
   return cart;
+}
+
+export function clearCart(userId: string) {
+  const cart = activeCartFor(userId);
+  cart.lines = [];
+  cart.version += 1;
+  cart.frozen = undefined;
+}
+
+export function resetUserState(userId: string) {
+  clearCart(userId);
+  const s = state();
+  for (const [id, order] of s.orders) {
+    if (order.userId === userId) s.orders.delete(id);
+  }
 }
 
 function linesFor(cart: Cart): OrderLine[] {
@@ -143,7 +168,7 @@ function totalOf(lines: OrderLine[]) {
   return lines.reduce((sum, l) => sum + l.qty * l.unitCents, 0);
 }
 
-function ownedCart(cartId: string, userId: string): Cart {
+export function ownedCart(cartId: string, userId: string): Cart {
   const cart = getCart(cartId);
   if (!cart || cart.userId !== userId) throw new Error('Cart not found');
   if (cart.lines.length === 0) throw new Error('Cart is empty');
@@ -190,16 +215,28 @@ export function getPendingOrder(orderId: unknown, now = Date.now()): Order | und
   return order;
 }
 
-// Ships the frozen snapshot. Items added to the cart after approval stay in the cart.
+// Places the frozen snapshot. Items added to the cart after approval stay in the cart.
+// In production flip pending to placed in one atomic update so two calls with the same token can't both charge.
 export function placeOrder(order: Order, now = Date.now()): Order {
   if (order.status !== 'pending') throw new Error('Order is not pending');
   order.status = 'placed';
   order.placedAt = now;
   const cart = getCart(order.cartId);
   if (cart) {
-    // Remove only what shipped
-    const shipped = order.lines.length;
-    cart.lines = cart.lines.slice(shipped);
+    // Take out only the quantities that were placed
+    for (const placed of order.lines) {
+      let remaining = placed.qty;
+      const to = placed.deliverTo === SAVED_ADDRESS ? undefined : placed.deliverTo;
+      for (const line of cart.lines) {
+        if (remaining <= 0) break;
+        if (line.sku === placed.sku && line.recipient === to) {
+          const take = Math.min(line.qty, remaining);
+          line.qty -= take;
+          remaining -= take;
+        }
+      }
+    }
+    cart.lines = cart.lines.filter((l) => l.qty > 0);
     cart.version += 1;
     cart.frozen = undefined;
   }

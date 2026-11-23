@@ -2,12 +2,12 @@
 // Run it against your tenant with a Guardian-enrolled test user:
 //   npm run check-tenant            send one prompt and inspect the token
 //   npm run check-tenant -- --probe-charset   also test a binding message with $ and ( )
-import 'dotenv/config';
 import { config } from 'dotenv';
 import { buildOrderApproval, ORDER_DETAILS_TYPE } from '../src/lib/approval';
 import type { Order } from '../src/lib/store';
 
-config({ path: '.env.local' });
+config({ path: '.env' });
+config({ path: '.env.local', override: true });
 
 const domain = need('AUTH0_DOMAIN');
 const clientId = need('AUTH0_CLIENT_ID');

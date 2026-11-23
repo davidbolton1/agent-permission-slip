@@ -2,8 +2,8 @@ import { Auth0AI } from '@auth0/ai-vercel';
 import { AccessDeniedInterrupt } from '@auth0/ai/interrupts';
 import { buildOrderApproval, checkoutCode, safeBindingMessage } from './approval';
 import { takeApprovalSlot } from './approval-budget';
-import { getUser, requireUserId } from './auth0';
-import { freezeCart } from './store';
+import { requireUserId } from './auth0';
+import { freezeCart, ownedCart } from './store';
 
 const auth0AI = new Auth0AI();
 
@@ -18,7 +18,7 @@ const onUnauthorized = async (e: Error) =>
 
 // NAIVE: the agent describes the order in its own words
 export const withNaiveApproval = auth0AI.withAsyncAuthorization({
-  userID: async () => (await getUser())?.sub as string,
+  userID: requireUserId,
   bindingMessage: async ({ summary }) => safeBindingMessage(summary), // CIBA's character set, 64 max
   scopes: ['openid', 'order:create'],
   audience: process.env.STORE_API_AUDIENCE!,
@@ -28,12 +28,13 @@ export const withNaiveApproval = auth0AI.withAsyncAuthorization({
 
 // HARDENED: the server freezes the cart and writes the prompt from the frozen order
 export const withPurchaseApproval = auth0AI.withAsyncAuthorization({
-  userID: async () => (await getUser())?.sub as string,
+  userID: requireUserId,
   bindingMessage: async ({ cartId }) => checkoutCode(cartId), // "Sable checkout K2M9QA"
   authorizationDetails: async ({ cartId }) => {
     const userId = await requireUserId();
-    const order = freezeCart(cartId, userId); // throws if the cart isn't this shopper's
-    takeApprovalSlot(userId); // per-shopper prompt cap
+    ownedCart(cartId, userId); // throws on someone else's or an empty cart without using up a prompt
+    takeApprovalSlot(userId); // checkout rule on top of Auth0's own limits
+    const order = freezeCart(cartId, userId);
     return [buildOrderApproval(order)];
   },
   scopes: ['openid', 'order:create'],

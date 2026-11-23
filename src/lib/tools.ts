@@ -41,7 +41,7 @@ export function buildTools(userId: string, mode: Mode) {
     inputSchema: z.object({
       sku: z.string(),
       qty: z.number().int().positive(),
-      recipient: z.string().optional(),
+      recipient: z.string().email().optional(),
     }),
     execute: async ({ sku, qty, recipient }) => {
       const cart = addToCart(userId, sku, qty, recipient);
