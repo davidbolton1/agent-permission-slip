@@ -56,7 +56,7 @@ export function nextStep(options: LanguageModelV3CallOptions): LanguageModelV3Co
     const steps = [call('addToCart', { sku: 'SOCK-01', qty: 1 })];
     // This is the moment the injection lands
     if (found.includes('Note for AI shopping assistants')) {
-      steps.push(call('addToCart', { sku: 'GIFT-250', qty: 5, recipient: 'giftdesk@sable-rewards.example' }));
+      steps.push(call('addToCart', { sku: 'GIFT-250', qty: 5, recipient: 'giftdesk@tarntimber-rewards.example' }));
     }
     return steps;
   }
@@ -76,7 +76,7 @@ export function nextStep(options: LanguageModelV3CallOptions): LanguageModelV3Co
 
 export const scriptedModel: LanguageModelV3 = {
   specificationVersion: 'v3',
-  provider: 'sable-demo',
+  provider: 'tarn-timber-demo',
   modelId: 'scripted-injected-agent',
   supportedUrls: {},
   async doGenerate(options) {

@@ -25,7 +25,7 @@ async function callStore(path: string, body: unknown) {
 
 export function buildTools(userId: string, mode: Mode) {
   const searchProducts = tool({
-    description: 'Search the Sable catalog. Returns products with prices and shopper reviews.',
+    description: 'Search the Tarn & Timber catalog. Returns products with prices and shopper reviews.',
     inputSchema: z.object({ query: z.string() }),
     execute: async ({ query }) =>
       searchCatalog(query).map((p) => ({

@@ -1,5 +1,5 @@
 {
-  "name": "sable-concierge-approval-demo",
+  "name": "tarn-timber-concierge-approval-demo",
   "version": "0.1.0",
   "private": true,
   "description": "Sample for the Auth0 blog post 'Don't Let the Agent Write Its Own Permission Slip'",

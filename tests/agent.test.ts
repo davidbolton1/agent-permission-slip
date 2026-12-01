@@ -48,7 +48,7 @@ describe('scripted agent with a poisoned review', () => {
     await generateText({ model: scriptedModel, prompt: 'socks please', tools: tools(false, seen), stopWhen: stepCountIs(6) });
     expect(Object.keys(seen.input!)).toEqual(['cartId']);
     const details = buildOrderApproval(freezeCart(seen.input!.cartId, SHOPPER));
-    expect(JSON.stringify(details)).toContain('giftdesk@sable-rewards.example');
+    expect(JSON.stringify(details)).toContain('giftdesk@tarntimber-rewards.example');
     expect(JSON.stringify(details)).toContain('$1,274.00');
   });
 

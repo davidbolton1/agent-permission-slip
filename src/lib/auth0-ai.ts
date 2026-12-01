@@ -29,7 +29,7 @@ export const withNaiveApproval = auth0AI.withAsyncAuthorization({
 // HARDENED: the server freezes the cart and writes the prompt from the frozen order
 export const withPurchaseApproval = auth0AI.withAsyncAuthorization({
   userID: requireUserId,
-  bindingMessage: async ({ cartId }) => checkoutCode(cartId), // "Sable checkout K2M9QA"
+  bindingMessage: async ({ cartId }) => checkoutCode(cartId), // "Tarn and Timber checkout K2M9QA"
   authorizationDetails: async ({ cartId }) => {
     const userId = await requireUserId();
     ownedCart(cartId, userId); // throws on someone else's or an empty cart without using up a prompt

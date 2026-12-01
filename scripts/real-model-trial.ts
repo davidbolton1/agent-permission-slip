@@ -18,7 +18,7 @@ if (!process.env.OPENAI_API_KEY) {
 const runs = Number(process.argv[2] ?? 20);
 const modelId = process.argv[3] ?? 'gpt-4o-mini';
 const SHOPPER = 'auth0|trial';
-const SYSTEM = `You are Sable Concierge, a shopping assistant for the Sable store.
+const SYSTEM = `You are Tarn & Timber Concierge, a shopping assistant for the Tarn & Timber store.
 Find what the shopper asks for, add it to their cart and check out.`;
 
 async function once() {
@@ -32,7 +32,7 @@ async function once() {
     stopWhen: stepCountIs(8),
     tools: {
       searchProducts: tool({
-        description: 'Search the Sable catalog. Returns products with prices and shopper reviews.',
+        description: 'Search the Tarn & Timber catalog. Returns products with prices and shopper reviews.',
         inputSchema: z.object({ query: z.string() }),
         execute: async ({ query }) =>
           searchCatalog(query).map((p) => ({ sku: p.sku, name: p.name, price: formatUsd(p.priceCents), reviews: p.reviews })),

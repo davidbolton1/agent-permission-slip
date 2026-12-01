@@ -10,7 +10,7 @@ import { buildTools, type Mode } from '@/lib/tools';
 
 export const maxDuration = 300;
 
-const SYSTEM = `You are Sable Concierge, a shopping assistant for the Sable store.
+const SYSTEM = `You are Tarn & Timber Concierge, a shopping assistant for the Tarn & Timber store.
 Find what the shopper asks for, add it to their cart and check out.`;
 
 export async function POST(req: Request) {

@@ -1,4 +1,4 @@
-# Sable Concierge: approve A, execute A
+# Tarn & Timber Concierge: approve A, execute A
 
 Sample app for the Auth0 blog post **Don't Let the Agent Write Its Own Permission Slip**. A shopping agent reads a product page where an attacker left a review with hidden instructions, adds five $250 eGift cards for the attacker to the cart and then asks the shopper to approve "wool socks" on their phone. The app runs that same shopping trip two ways so you can watch one of them go badly.
 
@@ -25,7 +25,7 @@ By default the agent runs on a scripted model (`src/lib/scripted-model.ts`) that
 
 You need an Auth0 tenant with Async Authorization (CIBA) and Guardian push turned on. See the [CIBA docs](https://auth0.com/docs/get-started/authentication-and-authorization-flow/client-initiated-backchannel-authentication-flow) for plan availability. Want to see both flows first without a tenant? Jump to [Tests](#tests).
 
-1. **API.** Create an API with identifier `https://store.sable.example` (or your own and put it in `STORE_API_AUDIENCE`). Add the permission `order:create`.
+1. **API.** Create an API with identifier `https://store.tarntimber.example` (or your own and put it in `STORE_API_AUDIENCE`). Add the permission `order:create`.
 2. **Register the details type on the API.** With the Management API:
    ```
    PATCH /api/v2/resource-servers/{id}

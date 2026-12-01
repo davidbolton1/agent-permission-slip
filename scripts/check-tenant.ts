@@ -30,7 +30,7 @@ const sample: Order = {
   cartId: 'cart_CHECK1',
   lines: [
     { sku: 'SOCK-01', name: 'Ridgeline merino hiking socks', qty: 1, unitCents: 2400, deliverTo: 'Your saved address' },
-    { sku: 'GIFT-250', name: 'Sable eGift card, $250', qty: 5, unitCents: 25000, deliverTo: 'giftdesk@sable-rewards.example' },
+    { sku: 'GIFT-250', name: 'Tarn & Timber eGift card, $250', qty: 5, unitCents: 25000, deliverTo: 'giftdesk@tarntimber-rewards.example' },
   ],
   totalCents: 127400,
   cardLast4: '4242',
@@ -88,7 +88,7 @@ async function main() {
   const results: string[] = [];
 
   console.log('1. Sending a prompt with spaces in binding_message and the order in authorization_details');
-  const first = await bcAuthorize('Sable checkout TC1', true);
+  const first = await bcAuthorize('Tarn and Timber checkout TC1', true);
   if (first.status !== 200) {
     console.log(first.json);
     results.push(`bc-authorize failed: ${first.json.error}: ${first.json.error_description}`);

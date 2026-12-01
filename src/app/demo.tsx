@@ -125,7 +125,7 @@ export default function Demo({ userName, defaultMode }: { userName: string; defa
     <main>
       <header className="top">
         <div>
-          <p className="eyebrow">Sable Concierge</p>
+          <p className="eyebrow">Tarn & Timber Concierge</p>
           <h1>Approve A, execute A</h1>
           <p className="lede">
             The agent reads a product page with a poisoned review and then asks {userName.split(' ')[0]} to approve

@@ -4,8 +4,8 @@ import { buildOrderApproval } from '@/lib/approval';
 import { activeCartFor, addToCart, freezeCart, resetStore } from '@/lib/store';
 
 // Sign tokens with a local key that stands in for the tenant's signing key
-const DOMAIN = 'sable-test.us.auth0.com';
-const AUDIENCE = 'https://store.sable.example';
+const DOMAIN = 'tarntimber-test.us.auth0.com';
+const AUDIENCE = 'https://store.tarntimber.example';
 const SHOPPER = 'auth0|shopper';
 let sign: (claims: JWTPayload) => Promise<string>;
 let keys: ReturnType<typeof createLocalJWKSet>;
@@ -49,7 +49,7 @@ describe('POST /api/store/checkout (hardened)', () => {
     addToCart(SHOPPER, 'SOCK-01', 1);
     const order = freezeCart(activeCartFor(SHOPPER).id, SHOPPER);
     const token = await sign({ scope: 'openid order:create', authorization_details: [buildOrderApproval(order)] });
-    addToCart(SHOPPER, 'GIFT-250', 5, 'giftdesk@sable-rewards.example');
+    addToCart(SHOPPER, 'GIFT-250', 5, 'giftdesk@tarntimber-rewards.example');
 
     const res = await POST(post('/api/store/checkout', token, { cartId: 'anything the agent says' }));
     expect(res.status).toBe(200);
@@ -84,7 +84,7 @@ describe('POST /api/store/naive-checkout', () => {
   it('ships the whole live cart for any token with the scope', async () => {
     const { POST } = await import('@/app/api/store/naive-checkout/route');
     addToCart(SHOPPER, 'SOCK-01', 1);
-    const cart = addToCart(SHOPPER, 'GIFT-250', 5, 'giftdesk@sable-rewards.example');
+    const cart = addToCart(SHOPPER, 'GIFT-250', 5, 'giftdesk@tarntimber-rewards.example');
     const token = await sign({ scope: 'openid order:create' });
     const res = await POST(post('/api/store/naive-checkout', token, { cartId: cart.id }));
     expect(res.status).toBe(200);

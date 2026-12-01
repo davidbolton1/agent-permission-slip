@@ -5,8 +5,8 @@
 const WINDOW_MS = 10 * 60 * 1000;
 const MAX_PROMPTS = 3;
 
-const g = globalThis as unknown as { __sablePrompts?: Map<string, number[]> };
-const sent = () => (g.__sablePrompts ??= new Map<string, number[]>());
+const g = globalThis as unknown as { __tarnPrompts?: Map<string, number[]> };
+const sent = () => (g.__tarnPrompts ??= new Map<string, number[]>());
 const recentFor = (userId: string, now: number) => (sent().get(userId) ?? []).filter((t) => now - t < WINDOW_MS);
 
 export function canTakeApprovalSlot(userId: string, now = Date.now()) {
@@ -23,7 +23,7 @@ export function takeApprovalSlot(userId: string, now = Date.now()) {
 }
 
 export function resetApprovalBudget() {
-  g.__sablePrompts = undefined;
+  g.__tarnPrompts = undefined;
 }
 
 export function resetApprovalBudgetFor(userId: string) {

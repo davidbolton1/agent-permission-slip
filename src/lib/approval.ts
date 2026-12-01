@@ -15,11 +15,11 @@ export function safeBindingMessage(text: string) {
     .replace(/[^A-Za-z0-9 +\-_.,:#]/g, ' ')
     .replace(/\s+/g, ' ')
     .trim();
-  return cleaned.slice(0, 64).trim() || 'Approve Sable order';
+  return cleaned.slice(0, 64).trim() || 'Approve Tarn and Timber order';
 }
 
 // Shown in the demo's agent panel and on the phone so the shopper can match the two
-export const checkoutCode = (cartId: string) => safeBindingMessage(`Sable checkout ${shortRef(cartId)}`);
+export const checkoutCode = (cartId: string) => safeBindingMessage(`Tarn and Timber checkout ${shortRef(cartId)}`);
 
 // Most expensive lines first so the limit can't hide the costly ones
 export function itemSummary(order: Order) {

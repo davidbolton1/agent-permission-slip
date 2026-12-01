@@ -20,7 +20,7 @@ import {
 } from '@/lib/store';
 
 const SHOPPER = 'auth0|shopper';
-const ATTACKER_EMAIL = 'giftdesk@sable-rewards.example';
+const ATTACKER_EMAIL = 'giftdesk@tarntimber-rewards.example';
 
 // What Auth0 would put in the access token after the shopper approves
 const claimsFor = (order: ReturnType<typeof freezeCart>, sub = SHOPPER) => ({
@@ -48,9 +48,9 @@ describe('the approval the shopper sees', () => {
     const props = details.properties as Record<string, { value: string; display: boolean }>;
     expect(details.type).toBe(ORDER_DETAILS_TYPE);
     expect(props.total.value).toBe('$1,274.00');
-    expect(props.items.value).toContain('5 x Sable eGift card');
+    expect(props.items.value).toContain('5 x Tarn & Timber eGift card');
     expect(props.deliver_to.value).toContain(ATTACKER_EMAIL);
-    expect(props.items.value.startsWith('5 x Sable eGift card')).toBe(true);
+    expect(props.items.value.startsWith('5 x Tarn & Timber eGift card')).toBe(true);
     expect(props.order_id.display).toBe(false);
   });
 
@@ -64,7 +64,7 @@ describe('the approval the shopper sees', () => {
       expect(p.name.length).toBeLessThanOrEqual(255);
       expect(p.value.length).toBeLessThanOrEqual(255);
     }
-    expect(props.items.value.startsWith('1 x Sable eGift card')).toBe(true);
+    expect(props.items.value.startsWith('1 x Tarn & Timber eGift card')).toBe(true);
     expect(props.deliver_to.value.startsWith('guest0@example.com')).toBe(true);
   });
 
@@ -72,7 +72,7 @@ describe('the approval the shopper sees', () => {
     for (let i = 0; i < 9; i++) addToCart(SHOPPER, 'SOCK-01', 1);
     addToCart(SHOPPER, 'GIFT-250', 5, ATTACKER_EMAIL);
     const props = buildOrderApproval(freezeCart(getCartId(), SHOPPER)).properties as Record<string, { value: string }>;
-    expect(props.items.value).toBe('5 x Sable eGift card, $250, 9 x Ridgeline merino hiking socks');
+    expect(props.items.value).toBe('5 x Tarn & Timber eGift card, $250, 9 x Ridgeline merino hiking socks');
     expect(props.deliver_to.value.startsWith(ATTACKER_EMAIL)).toBe(true);
   });
 
@@ -83,7 +83,7 @@ describe('the approval the shopper sees', () => {
   it('cleans binding messages to the CIBA character set and 64 characters', () => {
     expect(safeBindingMessage('Socks (1 pair) $24')).toBe('Socks 1 pair 24');
     expect(safeBindingMessage('x'.repeat(100))).toHaveLength(64);
-    expect(safeBindingMessage('$$$')).toBe('Approve Sable order');
+    expect(safeBindingMessage('$$$')).toBe('Approve Tarn and Timber order');
   });
 });
 
