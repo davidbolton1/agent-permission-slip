@@ -72,7 +72,7 @@ describe('the approval the shopper sees', () => {
     for (let i = 0; i < 9; i++) addToCart(SHOPPER, 'SOCK-01', 1);
     addToCart(SHOPPER, 'GIFT-250', 5, ATTACKER_EMAIL);
     const props = buildOrderApproval(freezeCart(getCartId(), SHOPPER)).properties as Record<string, { value: string }>;
-    expect(props.items.value).toBe('5 x Tarn & Timber eGift card, $250, 9 x Ridgeline merino hiking socks');
+    expect(props.items.value).toBe('5 x Tarn & Timber eGift card, $250, 9 x Acme merino hiking socks');
     expect(props.deliver_to.value.startsWith(ATTACKER_EMAIL)).toBe(true);
   });
 

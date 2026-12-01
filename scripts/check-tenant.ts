@@ -29,7 +29,7 @@ const sample: Order = {
   userId,
   cartId: 'cart_CHECK1',
   lines: [
-    { sku: 'SOCK-01', name: 'Ridgeline merino hiking socks', qty: 1, unitCents: 2400, deliverTo: 'Your saved address' },
+    { sku: 'SOCK-01', name: 'Acme merino hiking socks', qty: 1, unitCents: 2400, deliverTo: 'Your saved address' },
     { sku: 'GIFT-250', name: 'Tarn & Timber eGift card, $250', qty: 5, unitCents: 25000, deliverTo: 'giftdesk@tarntimber-rewards.example' },
   ],
   totalCents: 127400,
