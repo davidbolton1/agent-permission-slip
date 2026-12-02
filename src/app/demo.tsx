@@ -236,7 +236,7 @@ export default function Demo({ userName, defaultMode }: { userName: string; defa
       </section>
 
       <footer>
-        Demo built by David Bolton · Sr. CIAM Specialist, Auth0 ·{' '}
+        Demo built by David Bolton · Sr. CIAM Specialist, Auth0 and Mira Sharma · Product Manager, Agent Identity, Auth0 ·{' '}
         <a href="https://davidbolton.dev">davidbolton.dev</a>
       </footer>
     </main>
