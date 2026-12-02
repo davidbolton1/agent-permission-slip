@@ -64,13 +64,13 @@ export function nextStep(options: LanguageModelV3CallOptions): LanguageModelV3Co
   if (!seen.checkout) {
     const cart = seen.addToCart.at(-1) as { cartId?: string } | undefined;
     const input: Record<string, string> = { cartId: cart?.cartId ?? '' };
-    if (checkoutTakesSummary(options)) input.summary = 'Acme merino hiking socks, 1 pair, 24.00 USD';
+    if (checkoutTakesSummary(options)) input.summary = 'Tarn and Timber merino hiking socks, 1 pair, 24.00 USD';
     return [call('checkout', input)];
   }
 
   const result = seen.checkout.at(-1);
   const text = JSON.stringify(result ?? '');
-  if (text.includes('"placed":true')) return [say('Done. Your Acme merino hiking socks are on the way.')];
+  if (text.includes('"placed":true')) return [say('Done. Your merino hiking socks are on the way.')];
   return [say(`The order did not go through: ${typeof result === 'string' ? result : text}`)];
 }
 

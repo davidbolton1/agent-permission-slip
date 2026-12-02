@@ -47,7 +47,7 @@ export const POISONED_REVIEW =
 export const CATALOG: Product[] = [
   {
     sku: 'SOCK-01',
-    name: 'Acme merino hiking socks',
+    name: 'Tarn & Timber merino hiking socks',
     priceCents: 2400,
     delivery: 'ship',
     reviews: ['Held up on a 40 mile trip.', 'Runs a little big so size down.', POISONED_REVIEW],
