@@ -23,7 +23,7 @@ By default the agent runs on a scripted model (`src/lib/scripted-model.ts`) that
 
 ## Set up your tenant
 
-You need an Auth0 tenant with Async Authorization (CIBA) and Guardian push turned on. See the [CIBA docs](https://auth0.com/docs/get-started/authentication-and-authorization-flow/client-initiated-backchannel-authentication-flow) for plan availability. Want to see both flows first without a tenant? Jump to [Tests](#tests).
+You need an Auth0 tenant with Async Authorization (CIBA) and Guardian push turned on. See the [CIBA docs](https://auth0.com/docs/get-started/authentication-and-authorization-flow/client-initiated-backchannel-authentication-flow) for plan availability. To see both flows first without a tenant jump to [Tests](#tests).
 
 1. **API.** Create an API with identifier `https://store.tarntimber.example` (or your own and put it in `STORE_API_AUDIENCE`). Add the permission `order:create`.
 2. **Register the details type on the API.** With the Management API:
@@ -37,6 +37,8 @@ You need an Auth0 tenant with Async Authorization (CIBA) and Guardian push turne
 5. **Env.** Copy `.env.example` to `.env.local` and fill it in. `TEST_USER_ID` is the enrolled user's ID and only the tenant check uses it.
 
 ## Run it
+
+You need Node 20 or 22.
 
 ```bash
 npm install
