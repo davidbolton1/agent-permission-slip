@@ -2,8 +2,18 @@
   "name": "agent-permission-slip",
   "version": "0.1.0",
   "private": true,
-  "description": "Sample for the Auth0 blog post 'Don't Let the Agent Write Its Own Permission Slip'",
+  "description": "A shopping agent gets talked into buying $1,250 in gift cards when the shopper only asked for socks. Auth0 CIBA with RAR makes sure what the shopper approves on their phone is what actually runs. Sample app for my Auth0 blog post.",
   "license": "MIT",
+  "keywords": [
+    "auth0",
+    "ciba",
+    "rich-authorization-requests",
+    "ai-agents",
+    "prompt-injection",
+    "agentic-commerce",
+    "oauth2",
+    "nextjs"
+  ],
   "scripts": {
     "dev": "next dev",
     "build": "next build",
