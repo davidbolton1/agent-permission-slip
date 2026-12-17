@@ -1,8 +1,9 @@
 {
-  "name": "tarn-timber-concierge-approval-demo",
+  "name": "agent-permission-slip",
   "version": "0.1.0",
   "private": true,
   "description": "Sample for the Auth0 blog post 'Don't Let the Agent Write Its Own Permission Slip'",
+  "license": "MIT",
   "scripts": {
     "dev": "next dev",
     "build": "next build",

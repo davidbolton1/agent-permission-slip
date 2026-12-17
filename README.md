@@ -96,3 +96,7 @@ The tests cover the approval object, Guardian limits (including padding the cart
 ---
 
 Demo built by David Bolton · Sr. CIAM Specialist, Auth0 · [davidbolton.dev](https://davidbolton.dev)
+
+## License
+
+MIT. See [LICENSE](LICENSE).
